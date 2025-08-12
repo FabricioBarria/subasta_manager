@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -66,7 +67,7 @@ public class FrontServiceImpl implements FrontService {
         .orElse(null);
   }
 
-  @Override
+  /*@Override
   public ResApuestaDto addApuesta(ReqAddApuestaDto reqAddApuestaDto) {
     Optional<ItemModel> itemModel = itemRepository.findById(reqAddApuestaDto.itemId());
     ItemModel item = itemModel.orElseThrow();
@@ -82,6 +83,34 @@ public class FrontServiceImpl implements FrontService {
 
     ApuestaModel apuesta =
         apuestaRepository.save(new ApuestaModel(null, reqAddApuestaDto.montoApuesta(), usuario, item));
+
+    return new ResApuestaDto(apuesta.getId(), apuesta.getAmount());
+  }*/
+
+  @Override
+  public ResApuestaDto addApuesta(ReqAddApuestaDto reqAddApuestaDto) {
+    log.info("addApuesta: {}", reqAddApuestaDto);
+
+    // Validación adicional de lógica de negocio si es necesaria
+    if (reqAddApuestaDto.montoApuesta() <= 0) {
+      throw new IllegalArgumentException("El monto debe ser positivo");
+    }
+
+    Optional<ItemModel> itemModel = itemRepository.findById(reqAddApuestaDto.itemId());
+    ItemModel item = itemModel.orElseThrow(() ->
+            new IllegalArgumentException("Item no encontrado con ID: " + reqAddApuestaDto.itemId()));
+
+    Optional<UsuarioModel> usuarioModel =
+            usuarioRepository.findByName(reqAddApuestaDto.usuarioNombre());
+
+    UsuarioModel usuario =
+            usuarioModel.orElseGet(
+                    () ->
+                            usuarioRepository.save(
+                                    new UsuarioModel(null, reqAddApuestaDto.usuarioNombre(), new ArrayList<>())));
+
+    ApuestaModel apuesta =
+            apuestaRepository.save(new ApuestaModel(null, reqAddApuestaDto.montoApuesta(), usuario, item));
 
     return new ResApuestaDto(apuesta.getId(), apuesta.getAmount());
   }
@@ -100,4 +129,38 @@ public class FrontServiceImpl implements FrontService {
                     apuesta.getAmount()))
         .orElse(null);
   }
+
+  // Parte 3: Optimizar getWinner
+  // Nuevo método optimizado
+  public ResWinnerDto getWinnerOptimized(Integer id) {
+    log.info("getWinnerOptimized: {}", id);
+    return apuestaRepository.findMaxBidOptimized(id).orElse(null);
+  }
+
+  @Override
+  public ResTotalMontoDto getTotalMontoByUsuario(Integer usuarioId) {
+    log.info("getTotalMontoByUsuario: {}", usuarioId);
+
+    Optional<UsuarioModel> usuarioModel = usuarioRepository.findById(usuarioId);
+    if (usuarioModel.isEmpty()) {
+      log.warn("Usuario no encontrado con ID: {}", usuarioId);
+      return null;
+    }
+
+    UsuarioModel usuario = usuarioModel.get();
+    Optional<Integer> totalMontoOpt = apuestaRepository.findTotalMontoByUsuarioId(usuarioId);
+
+    // Si no tiene apuestas, el total es 0
+    Integer totalMonto = totalMontoOpt.orElse(0);
+
+    return new ResTotalMontoDto(usuario.getId(), usuario.getName(), totalMonto);
+  }
+
+  @Override
+  public List<ResApuestaDto> getAllApuestas() {
+    return apuestaRepository.findAll().stream()
+            .map(apuesta -> new ResApuestaDto(apuesta.getId(), apuesta.getAmount()))
+            .toList();
+  }
+
 }

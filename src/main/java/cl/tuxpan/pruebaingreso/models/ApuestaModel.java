@@ -1,6 +1,8 @@
 package cl.tuxpan.pruebaingreso.models;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,6 +24,8 @@ public class ApuestaModel {
   private Integer id;
 
   @Column(name = "apuesta_monto")
+  @Min(1000)
+  @Max(999999999)
   private Integer amount;
 
   @ManyToOne

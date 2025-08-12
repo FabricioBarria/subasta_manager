@@ -1,6 +1,7 @@
 package cl.tuxpan.pruebaingreso.models;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,7 +23,8 @@ public class UsuarioModel {
   @Column(name = "usuario_id")
   private Integer id;
 
-  @Column(name = "usuario_nombre")
+  @Column(name = "usuario_nombre", length = 50)
+  @Size(min = 5, max = 50)
   private String name;
 
   @OneToMany(mappedBy = "usuario")
@@ -51,4 +53,5 @@ public class UsuarioModel {
         ? obj.getHibernateLazyInitializer().getPersistentClass().hashCode()
         : getClass().hashCode();
   }
+
 }

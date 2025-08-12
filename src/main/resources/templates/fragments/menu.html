@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="navbar">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/front">Subasta</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/front">Registrar Apuesta</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/front/apuestas">Ver Apuestas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/front/ganador/1">Ver Ganador (Item 1)</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</div>
+</body>
+</html>
+
+

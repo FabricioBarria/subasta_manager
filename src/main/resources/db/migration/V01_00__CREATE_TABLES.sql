@@ -18,3 +18,15 @@ CREATE TABLE IF NOT EXISTS subasta_apuesta
   apuesta_monto      INT                              NOT NULL
 );
 
+-- Parte 3: Optimizar getWinner
+-- OPTIMIZACIÓN 3: CREAR ÍNDICES EN BASE DE DATOS
+
+-- Índice para mejorar búsqueda de ganador por item
+CREATE INDEX IF NOT EXISTS idx_apuesta_item_amount ON subasta_apuesta(apuesta_item_id, apuesta_monto DESC);
+
+-- Índice para búsqueda de apuestas por usuario (para Parte 1)
+CREATE INDEX IF NOT EXISTS idx_apuesta_usuario ON subasta_apuesta(apuesta_usuario_id);
+
+-- Índice para búsqueda de usuario por nombre
+CREATE INDEX IF NOT EXISTS idx_usuario_nombre ON subasta_usuario(usuario_nombre);
+

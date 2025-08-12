@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Listado de Apuestas</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+</head>
+<body class="container mt-5">
+<h2>Listado de Apuestas</h2>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+    <tr>
+        <th>ID</th>
+        <th>Monto</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="apuesta : ${apuestas}">
+        <td th:text="${apuesta.id}">1</td>
+        <td th:text="${apuesta.amount}">1000</td>
+    </tr>
+    </tbody>
+</table>
+
+<a href="/front" class="btn btn-secondary">Volver</a>
+</body>
+<div th:replace="fragments/menu :: navbar"></div>
+</html>

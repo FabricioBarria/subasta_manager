@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Subasta - Apuesta</title>
+  <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+</head>
+<body class="container mt-5">
+<h2>Registrar Apuesta</h2>
+
+<form th:action="@{/front/apuesta}" th:object="${reqAddApuestaDto}" method="post">
+  <div class="mb-3">
+    <label>Item ID</label>
+    <input type="number" th:field="*{itemId}" class="form-control" required />
+  </div>
+  <div class="mb-3">
+    <label>Nombre Usuario</label>
+    <input type="text" th:field="*{usuarioNombre}" class="form-control" required />
+  </div>
+  <div class="mb-3">
+    <label>Monto Apuesta</label>
+    <input type="number" th:field="*{montoApuesta}" class="form-control" required />
+  </div>
+  <button type="submit" class="btn btn-primary">Enviar</button>
+</form>
+
+<div th:if="${mensaje}" class="alert alert-success mt-3" th:text="${mensaje}"></div>
+</body>
+<div th:replace="fragments/menu :: navbar"></div>
+</html>

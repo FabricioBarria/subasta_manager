@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Ganador de Subasta</title>
+  <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+</head>
+<body class="container mt-5">
+<h2>Ganador de la Subasta</h2>
+
+<div th:if="${ganador != null}">
+  <table class="table table-bordered">
+    <thead class="table-dark">
+    <tr>
+      <th>Item ID</th>
+      <th>Item Nombre</th>
+      <th>Usuario ID</th>
+      <th>Usuario Nombre</th>
+      <th>Monto Apuesta</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+      <td th:text="${ganador.itemId}">1</td>
+      <td th:text="${ganador.itemName}">Producto</td>
+      <td th:text="${ganador.usuarioId}">10</td>
+      <td th:text="${ganador.usuarioNombre}">Juan</td>
+      <td th:text="${ganador.montoApuesta}">5000</td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+
+<div th:if="${ganador == null}" class="alert alert-warning">
+  No se encontró un ganador para el item solicitado.
+</div>
+
+<a href="/front" class="btn btn-secondary">Volver</a>
+</body>
+<div th:replace="fragments/menu :: navbar"></div>
+</html>
