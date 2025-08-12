@@ -107,3 +107,174 @@ pensando en que lo va a leer un revisor.
 - Documentación de código. (JavaDoc, etc).
 - Documentación de API. (Swagger, Postman, etc).
 - Pruebas unitarias. (JUnit, Mockito, etc).
+
+# Sistema de Subastas - Microservicio
+
+Este proyecto es un microservicio desarrollado en Spring Boot para gestionar subastas. Permite registrar ítems, usuarios, apuestas y determinar ganadores de subastas.
+
+## Tecnologías utilizadas
+
+- **Java 21**
+- **Spring Boot 3.2.0**
+- **PostgreSQL 15.4**
+- **Thymeleaf** (Frontend web)
+- **Bootstrap** (Estilos)
+- **Docker & Docker Compose**
+- **Flyway** (Migraciones de BD)
+- **Lombok** (Reducción de boilerplate)
+
+## Arquitectura
+
+El proyecto sigue una arquitectura en capas:
+
+- **Controllers**: Endpoints REST y controladores web
+- **Services**: Lógica de negocio
+- **Repositories**: Acceso a datos con Spring Data JPA
+- **Models**: Entidades JPA
+- **DTOs**: Objetos de transferencia de datos
+
+## Funcionalidades implementadas
+
+### Parte 1: Endpoint de monto total por usuario
+- **GET** `/api/v1/usuario/{usuarioId}/monto-total`
+- Retorna el monto total apostado por un usuario específico
+
+### Parte 2: Validaciones
+Implementadas con Bean Validation (@Valid):
+- Nombre de usuario: entre 5 y 50 caracteres
+- Monto de apuesta: entre 1,000 y 999,999,999
+- Validación automática en el endpoint de crear apuesta
+
+### Parte 3: Optimizaciones de performance
+- **Query optimizada** con `JOIN FETCH` para cargar relaciones en una sola consulta
+- **Query directa** que retorna DTO sin cargar entidades completas
+- **Índices de base de datos**:
+  - `idx_apuesta_item_amount`: Para búsquedas de ganador por ítem
+  - `idx_apuesta_usuario`: Para consultas por usuario
+  - `idx_usuario_nombre`: Para búsqueda de usuarios por nombre
+
+### Parte 4: Proceso CRON de limpieza
+- Ejecuta cada 2 minutos usando `@Scheduled`
+- Elimina apuestas de usuarios con caracteres especiales
+- Logs detallados del proceso de limpieza
+- Endpoint manual: **POST** `/api/v1/admin/cleanup`
+
+### Parte 5: Frontend web
+- Interfaz web con Thymeleaf y Bootstrap
+- Formulario para registrar apuestas
+- Vista de listado de apuestas
+- Vista de ganador por ítem
+- Navegación con menú Bootstrap
+
+## Endpoints API
+
+### Items
+- **POST** `/api/v1/item` - Crear ítem
+- **GET** `/api/v1/item/{id}` - Obtener ítem por ID
+- **GET** `/api/v1/item` - Listar todos los ítems
+
+### Apuestas
+- **POST** `/api/v1/apuesta` - Crear apuesta (con validaciones)
+
+### Consultas
+- **GET** `/api/v1/winner/{itemId}` - Obtener ganador (método original)
+- **GET** `/api/v1/winner-optimized/{itemId}` - Obtener ganador (optimizado)
+- **GET** `/api/v1/usuario/{usuarioId}/monto-total` - Monto total por usuario
+
+### Administración
+- **POST** `/api/v1/admin/cleanup` - Limpieza manual de apuestas corruptas
+
+### Frontend Web
+- **GET** `/front` - Página principal (registro de apuestas)
+- **GET** `/front/apuestas` - Listado de apuestas
+- **GET** `/front/ganador/{itemId}` - Ver ganador de ítem
+
+## Cómo levantar el proyecto
+
+### Opción 1: Con Docker Compose (Recomendado)
+
+1. **Clonar el repositorio**
+```bash
+git clone https://github.com/FabricioBarria/subasta_manager.git
+cd [NOMBRE_DEL_PROYECTO]
+```
+
+2. **Levantar los servicios**
+```bash
+docker-compose up --build
+```
+
+3. **Acceder a la aplicación**
+- API REST: http://localhost:8080/api/v1
+- Frontend web: http://localhost:8080/front
+- Base de datos: localhost:5432
+
+### Opción 2: Desarrollo local
+
+1. **Prerequisitos**
+- Java 21
+- Docker (para PostgreSQL)
+- IDE (IntelliJ IDEA recomendado)
+
+2. **Levantar base de datos**
+```bash
+docker-compose up postgres
+```
+
+3. **Ejecutar aplicación**
+```bash
+./gradlew bootRun
+```
+
+## Estructura del proyecto
+
+```
+src/
+├── main/
+│   ├── java/cl/tuxpan/pruebaingreso/
+│   │   ├── controllers/     # REST Controllers y Web Controllers
+│   │   ├── dtos/           # Data Transfer Objects
+│   │   ├── models/         # Entidades JPA
+│   │   ├── repositories/   # Repositorios Spring Data
+│   │   └── services/       # Lógica de negocio
+│   ├── resources/
+│   │   ├── db/migration/   # Scripts Flyway
+│   │   ├── templates/      # Plantillas Thymeleaf
+│   │   └── static/         # Recursos estáticos (CSS, JS)
+│   └── application.yml     # Configuración Spring Boot
+└── docker-compose.yml      # Orquestación de contenedores
+```
+
+## Decisiones técnicas
+
+### Validaciones
+Se eligió Bean Validation por su simplicidad y integración nativa con Spring Boot, evitando validaciones manuales propensas a errores.
+
+### Optimizaciones
+- **JOIN FETCH**: Elimina el problema N+1 cargando relaciones en una consulta
+- **Query directa a DTO**: Evita la hidratación de entidades completas cuando solo se necesitan campos específicos
+- **Índices estratégicos**: Mejoran significativamente las consultas más frecuentes
+
+### Proceso CRON
+Se utilizó `@Scheduled` por su simplicidad, sin necesidad de dependencias externas como Quartz.
+
+### Frontend
+Thymeleaf se eligió por estar incluido en el ecosistema Spring Boot, proporcionando un frontend funcional sin complejidad adicional.
+
+## Monitoreo y logs
+
+La aplicación incluye logs estructurados que permiten monitorear:
+- Creación de apuestas e ítems
+- Ejecución del proceso de limpieza
+- Errores y excepciones
+
+## Mejoras futuras
+
+- Tests unitarios con JUnit y Mockito
+- Documentación API con OpenAPI/Swagger
+- Cache con Redis para consultas frecuentes
+- Métricas con Micrometer/Prometheus
+- Rate limiting para protección de endpoints
+
+## Collection de Postman
+- Se agrega collection de Postman para probar los servicios: PruebaSubasta.postman_collection.json

@@ -18,7 +18,6 @@ public class FrontController {
     this.frontService = frontService;
   }
 
-  // 1: Crear un Item
   @PostMapping("/item")
   public ResItemDto addItem(@RequestBody ReqAddItemDto reqAddItemDto) {
     return frontService.addItem(reqAddItemDto);
